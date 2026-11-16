@@ -567,6 +567,9 @@ const MyAccount = () => {
             <Button onClick={() => navigate("/rewards")} variant="default" size="sm">
               🎁 {language === "en" ? "Rewards" : language === "tr" ? "Ödüller" : "المكافآت"}
             </Button>
+            <Button onClick={() => navigate("/send-listing")} variant="outline" size="sm">
+              📢 {language === "en" ? "Send listing" : language === "tr" ? "İlan gönder" : "إرسال إعلان"}
+            </Button>
             <Button onClick={() => navigate("/settings")} variant="outline" size="sm">
               <Settings className="h-4 w-4" />
               {t.myAccount.settingsBtn}
