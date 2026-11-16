@@ -29,6 +29,7 @@ const AllListings = lazy(() => import("./pages/AllListings"));
 const Pricing = lazy(() => import("./pages/Pricing"));
 const Favorites = lazy(() => import("./pages/Favorites"));
 const Messages = lazy(() => import("./pages/Messages"));
+const SendListing = lazy(() => import("./pages/SendListing"));
 const Settings = lazy(() => import("./pages/Settings"));
 const AdminReports = lazy(() => import("./pages/AdminReports"));
 const AboutUs = lazy(() => import("./pages/AboutUs"));
@@ -182,6 +183,7 @@ const AppContent = () => {
             <Route path="/pricing" element={<Pricing />} />
             <Route path="/favorites" element={<Favorites />} />
             <Route path="/messages" element={<Messages />} />
+            <Route path="/send-listing" element={<SendListing />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/admin/reports" element={<AdminReports />} />
             <Route path="/admin/badge-audit" element={<BadgeAuditLog />} />
