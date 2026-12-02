@@ -113,6 +113,13 @@
       "when": 1791647268124,
       "tag": "0015_public_home_headline_read",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796228186843,
+      "tag": "0016_admin_manage_sent_listings",
+      "breakpoints": true
     }
   ]
 }

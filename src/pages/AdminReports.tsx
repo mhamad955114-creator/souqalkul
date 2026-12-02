@@ -54,6 +54,7 @@ import AdminListingsTab from "@/components/AdminListingsTab";
 import AdminStorageStats from "@/components/AdminStorageStats";
 import AdminCountriesTab from "@/components/AdminCountriesTab";
 import AdminUsersTab from "@/components/AdminUsersTab";
+import AdminSentListingsTab from "@/components/AdminSentListingsTab";
 import AdminCategoriesTab from "@/components/AdminCategoriesTab";
 import AdminSubscriptionsTab from "@/components/AdminSubscriptionsTab";
 import AdminRewardsTab from "@/components/AdminRewardsTab";
@@ -115,7 +116,7 @@ const AdminReports = () => {
   const [selectedReport, setSelectedReport] = useState<Report | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Report | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [activeTab, setActiveTab] = useState<"reports" | "messages" | "settings" | "verification" | "listings" | "storage" | "countries" | "users" | "categories" | "upgrades" | "subscriptions" | "rewards" | "glow" | "plans">("reports");
+  const [activeTab, setActiveTab] = useState<"reports" | "messages" | "settings" | "verification" | "listings" | "storage" | "countries" | "users" | "categories" | "upgrades" | "subscriptions" | "rewards" | "glow" | "plans" | "sent">("reports");
   const [searchParams] = useSearchParams();
   useEffect(() => { const t = searchParams.get("tab"); if (t) setActiveTab(t as any); }, [searchParams]);
 
@@ -732,6 +733,14 @@ const AdminReports = () => {
               <Gift className="h-4 w-4" />
               الباقات
             </Button>
+            <Button
+              variant={activeTab === "sent" ? "default" : "outline"}
+              onClick={() => setActiveTab("sent")}
+              className="gap-1.5 text-xs sm:text-sm shrink-0"
+              size="sm"
+            >
+              📢 الإعلانات المرسلة
+            </Button>
 
           </div>
         </div>
@@ -927,6 +936,7 @@ const AdminReports = () => {
         {activeTab === "rewards" && <AdminRewardsTab />}
         {activeTab === "glow" && <div className="space-y-4"><AdminTopDurationCard /><AdminBadgeGlowTab /></div>}
         {activeTab === "plans" && <AdminPlansTab />}
+        {activeTab === "sent" && <AdminSentListingsTab />}
 
       </main>
 
