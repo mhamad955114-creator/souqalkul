@@ -38,6 +38,13 @@ interface ListingRow {
   metadata?: any;
 }
 
+// Admin list order: business, professional, featured, then regular (newest first within each)
+const TIER_RANK: Record<string, number> = { business: 0, professional: 1, featured: 2 };
+const sortByTier = <T extends { badge_type: string | null; created_at: string }>(rows: T[]): T[] =>
+  [...rows].sort((a, b) =>
+    (TIER_RANK[a.badge_type ?? ""] ?? 3) - (TIER_RANK[b.badge_type ?? ""] ?? 3) ||
+    b.created_at.localeCompare(a.created_at));
+
 const badgeConfig: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
   featured: { label: "مميز ⭐", icon: <Star className="h-3.5 w-3.5" />, color: "bg-amber-500/10 text-amber-600" },
   professional: { label: "احترافي 👑", icon: <Crown className="h-3.5 w-3.5" />, color: "bg-purple-500/10 text-purple-600" },
@@ -199,13 +206,13 @@ const AdminListingsTab = () => {
     }
 
     if (!error && data) {
-      setListings(
+      setListings(sortByTier(
         data.map((l) => ({
           ...l,
           badge_type: (l as any).badge_type ?? null,
           user_email: profileMap.get(l.user_id) || "بدون اسم",
         }))
-      );
+      ));
     }
 
     if (!pendingError && pending) {
@@ -228,12 +235,29 @@ const AdminListingsTab = () => {
   const handleSetBadge = async (listing: ListingRow, badgeType: string | null) => {
     setUpdating(listing.id);
     try {
+      // A badge belongs to the user's plan: apply it to all of the user's active listings at once
       const { error } = await supabase
         .from("listings")
-        .update({ badge_type: badgeType, is_featured: badgeType === "featured" } as any)
-        .eq("id", listing.id);
+        .update({ badge_type: badgeType, is_featured: !!badgeType, ...(badgeType ? {} : { custom_plan_key: null }) } as any)
+        .eq("user_id", listing.user_id)
+        .eq("status", "active");
 
       if (error) throw error;
+
+      if (!badgeType) {
+        const { error: downErr } = await supabase
+          .from("user_subscriptions")
+          .update({ status: "inactive" } as any)
+          .eq("user_id", listing.user_id)
+          .eq("status", "active");
+        if (downErr) throw downErr;
+        await supabase.from("notifications").insert({
+          user_id: listing.user_id,
+          title: "تم تحديث باقتك",
+          message: "تم إرجاع إعلاناتك إلى إعلانات عادية",
+          type: "subscription",
+        } as any);
+      }
 
       if (badgeType && ["featured", "professional", "business"].includes(badgeType)) {
         const nowIso = new Date().toISOString();
@@ -286,11 +310,11 @@ const AdminListingsTab = () => {
         } as any);
       }
 
-      toast.success(badgeType ? `تم تعيين الإعلان كـ ${badgeConfig[badgeType]?.label}` : "تم إزالة التصنيف");
+      toast.success(badgeType ? `تم تعيين كل إعلانات المستخدم كـ ${badgeConfig[badgeType]?.label}` : "تم إرجاع كل إعلانات المستخدم إلى عادي");
       setListings((prev) =>
-        prev.map((l) =>
-          l.id === listing.id ? { ...l, badge_type: badgeType } : l
-        )
+        sortByTier(prev.map((l) =>
+          l.user_id === listing.user_id && l.status === "active" ? { ...l, badge_type: badgeType } : l
+        ))
       );
     } catch (error) {
       console.error(error);
