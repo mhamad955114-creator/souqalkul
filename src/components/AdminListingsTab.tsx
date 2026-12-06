@@ -161,12 +161,20 @@ const AdminListingsTab = () => {
     setLoading(true);
 
     // Fetch active/sold listings
-    const { data, error } = await supabase
-      .from("listings")
-      .select("id, title, user_id, status, badge_type, created_at, category, price, description, images, city, area, phone, metadata")
-      .in("status", ["active", "sold"])
-      .order("created_at", { ascending: false })
-      .limit(200);
+    // Page through every listing (not just the newest 200) so older promoted listings appear too
+    let data: any[] | null = [];
+    let error: any = null;
+    for (let from = 0; ; from += 1000) {
+      const res = await supabase
+        .from("listings")
+        .select("id, title, user_id, status, badge_type, created_at, category, price, description, images, city, area, phone, metadata")
+        .in("status", ["active", "sold"])
+        .order("created_at", { ascending: false })
+        .range(from, from + 999);
+      if (res.error) { error = res.error; break; }
+      data!.push(...(res.data || []));
+      if (!res.data || res.data.length < 1000) break;
+    }
 
     // Fetch pending listings
     const { data: pending, error: pendingError } = await supabase
