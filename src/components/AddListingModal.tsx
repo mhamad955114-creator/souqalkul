@@ -33,7 +33,7 @@ import { useListingSettings } from "@/hooks/useListingSettings";
 import { useNavigate } from "react-router-dom";
 import { getEffectivePlanType } from "@/lib/subscriptions";
 import { saveCameraDraft, loadCameraDraft, clearCameraDraft } from "@/lib/cameraDraftStore";
-import { createListingAutofillPatch, type ListingImageSuggestion } from "@/lib/listingAutofill";
+import { createListingAutofillPatch, getRemainingMediaSlots, type ListingImageSuggestion } from "@/lib/listingAutofill";
 import {
   MAX_VIDEO_MB,
   listingUiCopy,
@@ -294,7 +294,7 @@ const AddListingModal = ({ isOpen, onClose, onSuccess }: AddListingModalProps) =
     }
 
     const max = getPlanMaxImages(currentPlan);
-    if (images.length >= max) {
+    if (getRemainingMediaSlots(max, images.length) <= 0) {
       toast.error(copy.imageLimit(max));
       return;
     }
@@ -364,7 +364,7 @@ const AddListingModal = ({ isOpen, onClose, onSuccess }: AddListingModalProps) =
     if (!e.target.files || !user) return;
 
     // Enforce max images limit
-    const remainingSlots = maxImages - images.length;
+    const remainingSlots = getRemainingMediaSlots(maxImages, images.length);
     if (remainingSlots <= 0) {
       toast.error(copy.imageLimit(maxImages));
       return;

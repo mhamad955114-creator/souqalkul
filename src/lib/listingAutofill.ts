@@ -22,6 +22,9 @@ export interface ListingAutofillPatch {
 const cleanText = (value: unknown, maxLength: number) =>
   typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 
+export const getRemainingMediaSlots = (maxImages: number, currentCount: number) =>
+  maxImages === -1 ? Number.POSITIVE_INFINITY : Math.max(0, maxImages - currentCount);
+
 /**
  * Builds a non-destructive patch from an image suggestion. Only empty fields
  * are filled, and details are accepted only for the category they describe.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createListingAutofillPatch, type ListingImageSuggestion } from "./listingAutofill";
+import { createListingAutofillPatch, getRemainingMediaSlots, type ListingImageSuggestion } from "./listingAutofill";
 
 const suggestion: ListingImageSuggestion = {
   approved: true,
@@ -61,5 +61,15 @@ describe("createListingAutofillPatch", () => {
     );
 
     expect(result).toEqual({ formPatch: {}, metadataPatch: {}, filledCount: 0 });
+  });
+});
+
+describe("getRemainingMediaSlots", () => {
+  it("allows uploads when the configured image limit is -1 (unlimited)", () => {
+    expect(getRemainingMediaSlots(-1, 0)).toBe(Number.POSITIVE_INFINITY);
+  });
+
+  it("blocks uploads when a limited plan has no slots left", () => {
+    expect(getRemainingMediaSlots(5, 5)).toBe(0);
   });
 });
