@@ -1,5 +1,7 @@
 # Firebase phone login release
 
+- [ ] Auto-fill empty listing fields from an uploaded image using AI, without setting price, location, or contact details.
+
 - [x] Detect authentication phone country independently of the browsing market, allow manual choice, and normalize local/international numbers consistently.
 
 - [x] Keep registration and login fields scrollable within the visible keyboard viewport; configure Android resize behavior.

@@ -33,6 +33,7 @@ import { useListingSettings } from "@/hooks/useListingSettings";
 import { useNavigate } from "react-router-dom";
 import { getEffectivePlanType } from "@/lib/subscriptions";
 import { saveCameraDraft, loadCameraDraft, clearCameraDraft } from "@/lib/cameraDraftStore";
+import { createListingAutofillPatch, type ListingImageSuggestion } from "@/lib/listingAutofill";
 import {
   MAX_VIDEO_MB,
   listingUiCopy,
@@ -83,6 +84,10 @@ const AddListingModal = ({ isOpen, onClose, onSuccess }: AddListingModalProps) =
   });
   const [images, setImages] = useState<string[]>([]);
   const [metadata, setMetadata] = useState<Record<string, string>>({});
+  const formDataRef = useRef(formData);
+  const metadataRef = useRef(metadata);
+  formDataRef.current = formData;
+  metadataRef.current = metadata;
   const [cameraPreviewFile, setCameraPreviewFile] = useState<File | null>(null);
   const [cameraPreviewUrl, setCameraPreviewUrl] = useState<string | null>(null);
   const [draftRestored, setDraftRestored] = useState(false);
@@ -222,10 +227,10 @@ const AddListingModal = ({ isOpen, onClose, onSuccess }: AddListingModalProps) =
   const currentMetadataFields = getFields(formData.category).filter(
     (field) => !shouldHideField(field.key, formData.category, metadata)
   );
-  const moderateImage = async (imageUrl: string): Promise<{ approved: boolean; reason: string; suggestedCategory?: string }> => {
+  const moderateImage = async (imageUrl: string): Promise<ListingImageSuggestion> => {
     try {
       const response = await supabase.functions.invoke('moderate-image', {
-        body: { imageUrl }
+        body: { imageUrl, language }
       });
 
       if (response.error) {
@@ -238,6 +243,24 @@ const AddListingModal = ({ isOpen, onClose, onSuccess }: AddListingModalProps) =
       console.error('Error calling moderation:', error);
       return { approved: true, reason: '' };
     }
+  };
+
+  const applyImageSuggestion = (result: ListingImageSuggestion) => {
+    const { formPatch, metadataPatch, filledCount } = createListingAutofillPatch(
+      formDataRef.current,
+      metadataRef.current,
+      result,
+    );
+    if (filledCount === 0) return;
+
+    const nextForm = { ...formDataRef.current, ...formPatch };
+    const nextMetadata = { ...metadataRef.current, ...metadataPatch };
+    formDataRef.current = nextForm;
+    metadataRef.current = nextMetadata;
+    setFormData(nextForm);
+    setMetadata(nextMetadata);
+    if (formPatch.category) setSuggestedCategory(formPatch.category);
+    toast.success(copy.aiAutofillSuccess, { icon: '✨' });
   };
 
   const moderateVideo = async (videoUrl: string): Promise<{ approved: boolean; reason: string }> => {
@@ -307,14 +330,7 @@ const AddListingModal = ({ isOpen, onClose, onSuccess }: AddListingModalProps) =
       if (result.approved) {
         setImages((prev) => [...prev, publicUrl]);
         toast.success(t.listingForm.imagesApproved);
-
-        if (result.suggestedCategory && !formData.category) {
-          setSuggestedCategory(result.suggestedCategory);
-          setFormData((prev) => ({ ...prev, category: result.suggestedCategory! }));
-          toast.success(`${t.listingForm.categoryDetected}: ${result.suggestedCategory}`, {
-            icon: '✨'
-          });
-        }
+        applyImageSuggestion(result);
       } else {
         setRejectedImages((prev) => [...prev, { url: publicUrl, reason: result.reason }]);
         toast.error(t.listingForm.imagesRejected);
@@ -439,7 +455,7 @@ const AddListingModal = ({ isOpen, onClose, onSuccess }: AddListingModalProps) =
         setModeratingImages(true);
 
         const approvedUrls: string[] = [];
-        let detectedCategory: string | null = null;
+        let firstApprovedResult: ListingImageSuggestion | null = null;
         
         const imageResults = await Promise.allSettled(
           uploadedUrls.map(async (url) => {
@@ -452,9 +468,7 @@ const AddListingModal = ({ isOpen, onClose, onSuccess }: AddListingModalProps) =
           if (r.status === 'fulfilled') {
             if (r.value.result.approved) {
               approvedUrls.push(r.value.url);
-              if (!detectedCategory && r.value.result.suggestedCategory) {
-                detectedCategory = r.value.result.suggestedCategory;
-              }
+              if (!firstApprovedResult) firstApprovedResult = r.value.result;
             } else {
               rejected.push({ url: r.value.url, reason: r.value.result.reason });
             }
@@ -464,14 +478,7 @@ const AddListingModal = ({ isOpen, onClose, onSuccess }: AddListingModalProps) =
         if (approvedUrls.length > 0) {
           setImages((prev) => [...prev, ...approvedUrls]);
           toast.success(`${approvedUrls.length} ${t.listingForm.imagesApproved}`);
-          
-          if (detectedCategory && !formData.category) {
-            setSuggestedCategory(detectedCategory);
-            setFormData(prev => ({ ...prev, category: detectedCategory! }));
-            toast.success(`${t.listingForm.categoryDetected}: ${detectedCategory}`, {
-              icon: '✨'
-            });
-          }
+          if (firstApprovedResult) applyImageSuggestion(firstApprovedResult);
         }
 
         if (rejected.length > 0) {
@@ -1169,9 +1176,13 @@ const AddListingModal = ({ isOpen, onClose, onSuccess }: AddListingModalProps) =
           </Alert>
 
           <div className="space-y-2">
-            <Label className="flex items-center gap-2">
+            <Label className="flex flex-wrap items-center gap-2">
               {t.listingForm.images}
               <span className="text-xs text-muted-foreground">({copy.mediaKinds})</span>
+              <span className="inline-flex items-center gap-1 text-xs text-primary font-normal">
+                <Sparkles className="h-3 w-3" />
+                {copy.aiAutofillHint}
+              </span>
             </Label>
             <div className="border-2 border-dashed border-border rounded-lg p-4">
               <input
@@ -1204,7 +1215,7 @@ const AddListingModal = ({ isOpen, onClose, onSuccess }: AddListingModalProps) =
                   {uploadingImages 
                     ? t.listingForm.uploading 
                     : moderatingImages 
-                      ? t.listingForm.moderating
+                      ? copy.aiAnalyzing
                       : copy.chooseMedia}
                 </span>
                 <span className="text-xs text-muted-foreground mt-1">

@@ -7,6 +7,9 @@ export const listingUiCopy = {
   ar: {
     draftRestored: "تم استعادة بيانات الإعلان المحفوظة",
     cameraDraftRestored: "تم استعادة الصورة الملتقطة من المسودة",
+    aiAutofillHint: "ارفع صورة وسنملأ الحقول الفارغة تلقائيًا",
+    aiAnalyzing: "جاري تحليل الصورة وتعبئة بيانات الإعلان...",
+    aiAutofillSuccess: "تم تعبئة الحقول الفارغة بالذكاء الاصطناعي — راجعها قبل النشر",
     invalidImage: "الملف المختار ليس صورة",
     imageLimit: (max: number) => `الحد الأقصى للصور هو ${max} للباقة المختارة`,
     remainingMedia: (count: number, max: number) => `يمكنك رفع ${count} صور/فيديو إضافية فقط (الحد الأقصى: ${max})`,
@@ -54,6 +57,9 @@ export const listingUiCopy = {
   en: {
     draftRestored: "Your saved listing draft was restored",
     cameraDraftRestored: "Your captured photo draft was restored",
+    aiAutofillHint: "Upload a photo and we’ll fill the empty fields automatically",
+    aiAnalyzing: "Analyzing the photo and filling listing details...",
+    aiAutofillSuccess: "AI filled the empty fields — review them before publishing",
     invalidImage: "The selected file is not an image",
     imageLimit: (max: number) => `The selected plan allows up to ${max} images`,
     remainingMedia: (count: number, max: number) => `You can add only ${count} more media files (maximum: ${max})`,
@@ -101,6 +107,9 @@ export const listingUiCopy = {
   tr: {
     draftRestored: "Kaydedilen ilan taslağınız geri yüklendi",
     cameraDraftRestored: "Çekilen fotoğraf taslağınız geri yüklendi",
+    aiAutofillHint: "Fotoğraf yükleyin; boş alanları otomatik dolduralım",
+    aiAnalyzing: "Fotoğraf analiz ediliyor ve ilan bilgileri dolduruluyor...",
+    aiAutofillSuccess: "Yapay zeka boş alanları doldurdu — yayınlamadan önce kontrol edin",
     invalidImage: "Seçilen dosya bir görsel değil",
     imageLimit: (max: number) => `Seçilen paket en fazla ${max} görsele izin verir`,
     remainingMedia: (count: number, max: number) => `Yalnızca ${count} medya dosyası daha ekleyebilirsiniz (en fazla: ${max})`,
