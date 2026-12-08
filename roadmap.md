@@ -1,6 +1,6 @@
 # Firebase phone login release
 
-- [ ] Auto-fill empty listing fields from an uploaded image using AI, without setting price, location, or contact details.
+- [x] Auto-fill empty listing fields from an uploaded image using AI, without setting price, location, or contact details.
 
 - [x] Detect authentication phone country independently of the browsing market, allow manual choice, and normalize local/international numbers consistently.
 

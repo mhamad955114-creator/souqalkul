@@ -12,3 +12,5 @@
 - Keep the Firebase token verifier's issuer and audience aligned with Android's Firebase project configuration; mismatches reject verified phone sessions.
 - Auth forms and overlays use the visual viewport with internal scrolling, and Android explicitly uses adjustResize, so keyboards cannot clip fields outside the visible screen.
 - Authentication uses its own location-detected phone country with manual override and shared international normalization, independent of the listing market selection.
+- Listing image analysis (`moderate-image`) validates its suggested category, title, description, and metadata against active `category_definitions` on the server, and the client applies suggestions only to empty fields via `listingAutofill.ts`, so AI never overwrites user input or stores invalid option values.
+- A plan image limit of `-1` means unlimited; compute remaining upload slots through the shared helper so unlimited plans are never blocked.
