@@ -39,6 +39,7 @@ import { notifyAdmins, notifyUser } from "@/lib/notifyAdmins";
 
 import AuthModal from "@/components/AuthModal";
 import ShareButtons from "@/components/ShareButtons";
+import ListingStoryShare from "@/components/ListingStoryShare";
 import RatingSection from "@/components/RatingSection";
 import ReportModal from "@/components/ReportModal";
 import Product360Viewer from "@/components/Product360Viewer";
@@ -447,6 +448,12 @@ const ListingDetails = () => {
                 <span className="flex items-center gap-1.5 text-sm text-muted-foreground"><Eye className="h-4 w-4" />{listing.views_count || 0}</span>
               </div>
               <ListingPointsBadge listingId={listing.id} detailed />
+              <ListingStoryShare
+                id={listing.id}
+                title={listing.title}
+                price={formatListingPrice(listing.price, listing.currency, listing.country)}
+                images={listing.images}
+              />
               <ListingInformationTabs
                 listing={listing}
                 sharedLatitude={sharedLatitude}

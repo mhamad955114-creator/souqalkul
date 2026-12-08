@@ -1,5 +1,7 @@
 # Firebase phone login release
 
+- [x] Verify listing story preview on desktop/mobile, real PNG download, and browser file-sharing handoff; native share-sheet delivery requires a physical phone with an updated app.
+
 - [x] Auto-fill empty listing fields from an uploaded image using AI, without setting price, location, or contact details.
 
 - [x] Detect authentication phone country independently of the browsing market, allow manual choice, and normalize local/international numbers consistently.

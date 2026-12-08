@@ -14,3 +14,4 @@
 - Authentication uses its own location-detected phone country with manual override and shared international normalization, independent of the listing market selection.
 - Listing image analysis (`moderate-image`) validates its suggested category, title, description, and metadata against active `category_definitions` on the server, and the client applies suggestions only to empty fields via `listingAutofill.ts`, so AI never overwrites user input or stores invalid option values.
 - A plan image limit of `-1` means unlimited; compute remaining upload slots through the shared helper so unlimited plans are never blocked.
+- Render listing story PNGs through the dedicated canvas helper using the current BrandContext logo and displayed price; prepare the blob before a sharing click and share native files from the cache directory to preserve mobile file permissions.
