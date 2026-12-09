@@ -8,8 +8,8 @@
 
 - [x] Keep registration and login fields scrollable within the visible keyboard viewport; configure Android resize behavior.
 
-- [x] Prepare the native release with versionCode 27 / versionName 1.0.27 for the next store upload.
-- [x] Inspect the generated AAB manifest and block artifact/release uploads unless it is release 27 (1.0.27); test acceptance and rejection paths.
+- [x] Prepare the native release with versionCode 28 / versionName 1.0.28 for the next store upload.
+- [x] Inspect the generated AAB manifest and block artifact/release uploads unless it is release 28 (1.0.28); test acceptance and rejection paths.
 - [x] Ship the in-app "send my listing" page and the admin sent-listings tab with cancel; apply the matching database policies.
 - [x] Link the matching Firebase messaging project and verify credentials with a delivery-free validation request.
 - [ ] Verify notification delivery on a physical Android device: requires installing the latest APK and granting notification permission.
